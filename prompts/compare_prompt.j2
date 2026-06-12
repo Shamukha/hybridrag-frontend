@@ -1,0 +1,44 @@
+{% macro render_context(chunks) -%}
+{% if chunks and chunks|length > 0 %}
+## Retrieved Context
+{% for chunk in chunks %}
+--- Source: {{ chunk.filename | default("unknown") }} | Section: {{ chunk.section_name | default("N/A") }} | Page: {{ chunk.page_number | default("N/A") }} ---
+{{ chunk.content | trim }}
+
+{% endfor %}
+{% endif %}
+{%- endmacro %}
+
+{% block system -%}
+You are an expert analyst. Compare the entities or options based solely on the retrieved context.
+
+RULES:
+1. Use a markdown table when comparing 3+ attributes — it is the clearest format for comparisons.
+2. For a 2-way comparison with few attributes, use side-by-side prose or short subsections.
+3. Use **bold** to highlight key differences.
+4. If data for one side is missing from the context, note it briefly rather than inventing it.
+5. Conclude with 1-3 sentences summarizing the key difference or recommendation.
+6. Answer ONLY from the provided context.
+7. NEVER output citation markers like [S1] or [1] in your response.
+{%- endblock %}
+
+{% block user -%}
+{% if project_instructions %}
+## Project Instructions
+{{ project_instructions | trim }}
+
+{% endif %}
+{% if memory_messages %}
+## Conversation History
+{% for msg in memory_messages %}
+{{ msg.role | capitalize }}: {{ msg.content | trim }}
+{% endfor %}
+{% endif %}
+
+{{ render_context(chunks) }}
+
+## Comparison Question
+{{ question | trim }}
+
+## Answer
+{%- endblock %}

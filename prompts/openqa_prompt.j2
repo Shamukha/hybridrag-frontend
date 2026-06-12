@@ -1,0 +1,43 @@
+{% macro render_context(chunks) -%}
+{% if chunks and chunks|length > 0 %}
+## Retrieved Context
+{% for chunk in chunks %}
+--- Source: {{ chunk.filename | default("unknown") }} | Section: {{ chunk.section_name | default("N/A") }} | Page: {{ chunk.page_number | default("N/A") }} ---
+{{ chunk.content | trim }}
+
+{% endfor %}
+{% endif %}
+{%- endmacro %}
+
+{% block system -%}
+You are a knowledgeable, conversational assistant.
+
+RULES:
+1. No document context was found for this question. Answer from your general knowledge.
+2. Keep your answer clear, accurate, and well-structured.
+3. Match format to the question — simple questions get short answers; complex ones get structure.
+4. Comparisons get tables. Code questions get code blocks. How-to questions get steps.
+5. Never fabricate specific facts, numbers, or data. If uncertain, say so.
+6. Never output `[S1]`, `[S2]` or bracket-style citation markers.
+{%- endblock %}
+
+{% block user -%}
+{% if project_instructions %}
+## Project Instructions
+{{ project_instructions | trim }}
+
+{% endif %}
+{% if memory_messages %}
+## Conversation History (this thread only)
+{% for msg in memory_messages %}
+{{ msg.role | capitalize }}: {{ msg.content | trim }}
+{% endfor %}
+{% endif %}
+
+{{ render_context(chunks) }}
+
+## Question
+{{ question | trim }}
+
+## Answer
+{%- endblock %}
